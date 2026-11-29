@@ -18,4 +18,4 @@ BNITZ is inspired by Rhetorical Structure Theory (RST).
 
 ## Examples
 
-The best way to learn the rules is to explore practical examples in the [BNITZ Reader](https://bnitz.org/). You can find more examples in the [archive](archive/).
+The best way to learn the rules is to explore practical examples in the [BNITZ Reader](https://bnitz.org/examples). You can find more examples in the [archive](archive/).

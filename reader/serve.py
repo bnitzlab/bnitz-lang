@@ -13,8 +13,13 @@ import webbrowser
 
 READER = Path(__file__).resolve().parent
 ROOT = READER.parent
+PAGE = (READER / 'index.html', 'text/html; charset=utf-8')
 ROUTES = {
-    '/': (READER / 'index.html', 'text/html; charset=utf-8'),
+    '/': PAGE,
+    '/about': PAGE,
+    '/about/': PAGE,
+    '/examples': PAGE,
+    '/examples/': PAGE,
     '/reader.css': (READER / 'style.css', 'text/css; charset=utf-8'),
     '/playground.js': (READER / 'playground.js', 'text/javascript; charset=utf-8'),
     '/reader.js': (READER / 'app.js', 'text/javascript; charset=utf-8'),
@@ -97,6 +102,7 @@ def main():
     args = parser.parse_args()
     path = args.path.expanduser()
     from_folder = path.is_dir()
+    custom_library = path.resolve() != ROOT / 'examples'
     try:
         if not read_library(path, from_folder):
             parser.error(f'No .bnitz files found at {path}')
@@ -119,7 +125,7 @@ def main():
                 except (OSError, UnicodeError):
                     self.send_error(500, 'Could not read the library')
                     return
-                content = json.dumps({'fromFolder': from_folder, 'files': library}).encode()
+                content = json.dumps({'fromFolder': from_folder, 'files': library, 'customLibrary': custom_library}).encode()
                 content_type = 'application/json'
             else:
                 resource = ROUTES.get(route)
@@ -146,7 +152,7 @@ def main():
 
     try:
         with ThreadingHTTPServer(('127.0.0.1', args.port), ReaderHandler) as server:
-            url = f'http://127.0.0.1:{server.server_port}/'
+            url = f'http://127.0.0.1:{server.server_port}/examples'
             print(url, flush=True)
             webbrowser.open(url)
             server.serve_forever()

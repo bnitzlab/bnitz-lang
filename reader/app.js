@@ -1,14 +1,16 @@
 const {textElement} = BNITZView;
 const readings = document.querySelector('#readings');
 const papers = document.querySelector('#papers');
+const otherExamples = document.querySelector('#other-examples');
+const otherPapers = document.querySelector('#other-papers');
 const reading = document.querySelector('#reading');
 const title = document.querySelector('#title');
 const metadata = document.querySelector('#metadata');
 const abstract = document.querySelector('#abstract');
 const map = document.querySelector('#map');
+const planetDefinition = document.querySelector('#planet-definition');
 const status = document.querySelector('#status');
 const playground = textElement('a', 'playground');
-const aboutLink = document.querySelector('#about-link');
 const playgroundLink = document.querySelector('#playground-link');
 const exportDocument = document.querySelector('#export-document');
 const arxivImport = document.querySelector('#arxiv-import');
@@ -21,7 +23,20 @@ const planetMenu = document.querySelector('#planet-menu');
 const removePlanet = document.querySelector('#remove-planet');
 const undoPlanet = document.querySelector('#undo-planet');
 const newCore = document.querySelector('#new-core');
+const aboutRoute = '#about';
+const aboutPage = document.documentElement.classList.contains('article-home');
 const mapRoute = '#playground/map';
+const featuredExamples = new Set([
+  'a_method_for_obtaining_digital_signatures_and_public_key_cryptosystems.bnitz',
+  'attention_is_all_you_need.bnitz',
+  'bitcoin_a_peer_to_peer_electronic_cash_system.bnitz',
+  'collective_dynamics_of_small_world_networks.bnitz',
+  'finding_structure_in_time.bnitz',
+  'ironies_of_automation.bnitz',
+  'on_the_psychophysical_law.bnitz',
+  'semantic_primitives_fifty_years_later.bnitz',
+  'three_models_for_the_description_of_language.bnitz',
+]);
 const pages = new Map([[playgroundLink.hash, {row: playgroundLink}]]);
 const links = new Map();
 const segments = [];
@@ -40,7 +55,14 @@ async function loadLegend() {
     const response = await fetch('/RULES.md', {cache: 'no-cache'});
     if (!response.ok) throw new Error('Could not load RULES.md.');
     const definitions = BNITZModel.parseLegendDefinitions(await response.text());
-    showLegendRelation = BNITZView.legend(legend, definitions);
+    if (aboutPage) {
+      showLegendRelation = role => {
+        const definition = definitions[role];
+        planetDefinition.textContent = definition ? `${BNITZModel.label({relation: role})} — ${definition}` : '';
+      };
+    } else {
+      showLegendRelation = BNITZView.legend(legend, definitions);
+    }
   } catch (error) {
     legend.classList.add('status');
     legend.textContent = error.message;
@@ -71,7 +93,7 @@ function renderHeading() {
     article.author,
     article.year && textElement('time', article.year),
     sourceLink(article.source),
-    !editing && playground].filter(Boolean);
+    !editing && !aboutPage && playground].filter(Boolean);
   metadata.replaceChildren(...details.flatMap((part, index) => index ? [' · ', part] : [part]));
 }
 
@@ -130,7 +152,7 @@ function hoverText(mark) {
 function selectPlanet(planet) {
   hovered = null;
   selectedId = planet && planet.id !== selectedId ? planet.id : null;
-  if (planet) showLegendRelation?.(planet.relation ?? 'core');
+  showLegendRelation?.(selectedId ? planet.relation ?? 'core' : null);
   highlight();
   updateEditor();
 }
@@ -340,12 +362,40 @@ abstract.addEventListener('keyup', event => {
   if (event.key === 'Shift') toggleTextHighlight();
 });
 
+function readingRoute(name) {
+  return `#readings/${encodeURIComponent(name)}`;
+}
+
+otherPapers.addEventListener('click', event => {
+  const row = event.target.closest('a');
+  if (!row || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  history.pushState(null, '', row.href);
+  show();
+});
+
 function show() {
+  // Keep old paper and Playground links working, including fragment changes on the homepage.
+  if (aboutPage && /^#(?:readings\/|playground(?:\/|$))/.test(location.hash)) {
+    location.replace('/examples' + location.search + location.hash);
+    return;
+  }
+  if (!aboutPage && location.hash === aboutRoute) {
+    location.replace('/about' + location.search);
+    return;
+  }
   const previous = active;
   if (location.hash === mapRoute && !workspace) history.replaceState(null, '', playgroundLink.hash);
-  active = pages.get(location.hash);
+  const paper = new URLSearchParams(location.search).get('paper');
+  const route = aboutPage ? (paper ? readingRoute(paper) : aboutRoute) : location.hash;
+  active = pages.get(route) ?? (aboutPage ? pages.get(aboutRoute) : undefined);
   if (active === previous) return;
-  const importing = location.hash === playgroundLink.hash;
+  if (aboutPage) {
+    if (previous?.row) previous.row.hidden = false;
+    if (active?.row) active.row.hidden = true;
+    otherExamples.open = false;
+  }
+  const importing = route === playgroundLink.hash;
   cancelImport();
   arxivImport.reset();
   arxivImport.hidden = !importing;
@@ -358,18 +408,16 @@ function show() {
   hovered = null;
   editor.hidden = !editing;
   documentStatus.textContent = '';
-  if (active && location.hash === aboutLink.hash) aboutLink.setAttribute('aria-current', 'page');
-  else aboutLink.removeAttribute('aria-current');
   if (importing || editing) playgroundLink.setAttribute('aria-current', 'page');
   else playgroundLink.removeAttribute('aria-current');
-  document.title = 'BNITZ';
+  document.title = 'BNITZ - Examples';
   if (importing) {
     document.title = 'BNITZ - Playground';
     arxivUrl.focus({preventScroll: true});
   } else if (article) {
     renderHeading();
     redrawMap();
-    if (editing) showLegendRelation?.('core');
+    if (editing || aboutPage) showLegendRelation?.(editing ? 'core' : null);
     abstract.scrollTop = 0;
     title.focus({preventScroll: true});
   } else {
@@ -378,19 +426,12 @@ function show() {
   window.scrollTo(0, 0);
 }
 
-async function load() {
-  const [response] = await Promise.all([fetch('/library.json'), loadLegend()]);
+async function loadExamples() {
+  const response = await fetch('/library.json');
   if (!response.ok) throw new Error('Could not load the reading list.');
-  const {fromFolder, files} = await response.json();
+  const {fromFolder, files, customLibrary = false} = await response.json();
   const entries = [];
   const errors = [];
-  try {
-    const response = await fetch('/about.bnitz');
-    if (!response.ok) throw new Error('Could not load the About article.');
-    pages.set(aboutLink.hash, {article: BNITZModel.validate(await response.json()), row: aboutLink});
-  } catch (error) {
-    errors.push(error.message);
-  }
   for (const {name, text} of files) {
     try {
       const article = BNITZModel.validate(JSON.parse(text));
@@ -402,19 +443,59 @@ async function load() {
     }
   }
   entries.sort((a, b) => (a.year ?? 10000) - (b.year ?? 10000) || a.name.localeCompare(b.name));
+  return {fromFolder, entries, errors, customLibrary};
+}
+
+function readingLink(entry, href) {
+  const row = document.createElement('a');
+  row.className = 'reading';
+  row.href = href;
+  row.append(textElement('span', entry.article.title), textElement('span', entry.author), textElement('time', entry.year ?? ''));
+  return row;
+}
+
+async function loadHome() {
+  const examples = loadExamples().catch(() => ({entries: []}));
+  const [response] = await Promise.all([fetch('/about.bnitz'), loadLegend()]);
+  if (!response.ok) throw new Error('Could not load the About article.');
+  const article = BNITZModel.validate(await response.json());
+  const about = {article, author: article.author, year: article.year};
+  pages.set(aboutRoute, about);
+  if (!new URLSearchParams(location.search).has('paper')) show();
+
+  const {entries, customLibrary} = await examples;
+  for (const entry of entries) pages.set(readingRoute(entry.name), entry);
+  const featured = entries.filter(entry => customLibrary || featuredExamples.has(entry.name));
+  if (featured.length) {
+    const url = new URL(location.href);
+    url.hash = '';
+    url.searchParams.delete('paper');
+    for (const entry of [about, ...featured]) {
+      if (entry.name) url.searchParams.set('paper', entry.name);
+      entry.row = readingLink(entry, url.href);
+      entry.row.hidden = entry === active;
+      otherPapers.append(entry.row);
+    }
+    otherExamples.hidden = false;
+  }
+  show();
+}
+
+async function load() {
+  if (aboutPage) return loadHome();
+  const [{fromFolder, entries, errors, customLibrary}] = await Promise.all([loadExamples(), loadLegend()]);
   for (const entry of entries) {
-    const row = document.createElement('a');
-    row.className = 'reading';
-    row.href = `#readings/${encodeURIComponent(entry.name)}`;
-    row.append(textElement('span', entry.article.title), textElement('span', entry.author), textElement('time', entry.year ?? ''));
-    entry.row = row;
-    pages.set(row.hash, entry);
-    papers.append(row);
+    const route = readingRoute(entry.name);
+    pages.set(route, entry);
+    if (customLibrary || featuredExamples.has(entry.name)) {
+      entry.row = readingLink(entry, route);
+      papers.append(entry.row);
+    }
   }
   status.textContent = errors.join(' · ');
   status.hidden = !errors.length;
   if (!fromFolder && entries.length && !location.href.includes('#')) {
-    history.replaceState(null, '', entries[0].row.hash);
+    history.replaceState(null, '', readingRoute(entries[0].name));
   }
   show();
 }
@@ -433,6 +514,7 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !document.querySelector(':popover-open') && (selectedId || hovered)) selectPlanet(null);
 });
 window.addEventListener('hashchange', show);
+if (aboutPage) window.addEventListener('popstate', show);
 show();
 load().catch(error => {
   status.textContent = error.message;

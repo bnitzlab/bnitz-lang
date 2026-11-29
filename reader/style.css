@@ -59,6 +59,14 @@ mark { background: var(--lime); color: inherit; box-decoration-break: clone; }
 
 ::selection { color: var(--ink); background: var(--lime); }
 body { margin: 0; min-height: 100svh; --reader-gap: 64px; --reader-inset: 18px; }
+.article-links, .article-home :is(.sidebar, .reader-legend) { display: none; }
+.article-home #content {
+  --content-top: clamp(88px, 15svh, 140px);
+  width: calc(100% - clamp(48px, 10vw, 144px));
+  max-width: 920px;
+  margin-inline: auto;
+}
+#planet-definition:not(:empty) { margin-top: 12px; line-height: 1.5; }
 .sidebar, main { max-width: 1040px; }
 .sidebar { position: absolute; top: 64px; inset-inline: 72px; }
 .wordmark { font: 400 32px/1.2 Arial, Helvetica, sans-serif; color: #000; display: block; width: fit-content; height: 45px; margin-inline-start: -2px; }
@@ -76,6 +84,24 @@ main { --content-top: 190px; margin: 0 72px; padding-top: var(--content-top); pa
 .reader-heading { margin-bottom: 25px; }
 .reader-heading h1 { font-size: 11px; font-weight: 400; margin: 0 0 7px; }
 .reader-heading a { text-decoration: underline; }
+#other-examples { margin-top: 24px; }
+#other-examples summary { width: fit-content; cursor: pointer; }
+#other-examples summary:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+#other-papers { margin-top: 12px; }
+#other-papers .reading > span { white-space: normal; overflow-wrap: anywhere; }
+.article-home .reader-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.article-home .article-links {
+  display: flex;
+  grid-area: 1 / 2 / span 2;
+  align-self: start;
+  margin-top: -13px;
+}
+.article-links > * { display: grid; place-items: center; width: 30px; height: 44px; }
+.article-links [aria-disabled="true"] img { filter: brightness(0); }
+.article-links a:focus-visible { outline: 1px solid currentColor; outline-offset: -4px; }
 .icon-actions { display: flex; gap: 2px; }
 .icon-actions > button { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; background: transparent; }
 .icon-actions > button:disabled { color: var(--orbit); }
@@ -113,8 +139,12 @@ main { --content-top: 190px; margin: 0 72px; padding-top: var(--content-top); pa
   .sidebar { top: 32px; inset-inline: 28px; }
   .tagline { max-width: calc(100vw - 56px); }
   main { --content-top: 148px; margin: 0 28px; }
+  .article-home #content { --content-top: 76px; }
   .reading { gap: 14px; }
+  #other-papers .reading { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; }
+  #other-papers .reading > :first-child { grid-column: 1 / -1; }
   .reader-grid { grid-template-columns: 1fr; grid-template-rows: auto auto auto; grid-template-areas: "text" "map" "legend"; row-gap: var(--reader-gap); }
   .reader-text { max-height: 38svh; }
   .map-pane { height: 300px; }
+  .article-home .map-pane { height: clamp(216px, 34svh, 300px); }
 }
