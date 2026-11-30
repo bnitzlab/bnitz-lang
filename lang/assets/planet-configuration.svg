@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 288" width="440" height="288">
-  <title>BNITZ Core and satellite planets</title>
+  <title>BNITZ Lang Core and satellite planets</title>
   <defs>
     <symbol id="core" viewBox="0 0 100 100">
       <g transform="rotate(180 50 50) translate(50 50) scale(2.8) translate(-50 -50)">

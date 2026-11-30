@@ -19,10 +19,10 @@ const order = run => run.papers.map(paper => paper.pairs.map(pair => [pair.id, p
 async function request(server, method, url, body) {
   const incoming = Readable.from(body === undefined ? [] : [JSON.stringify(body)]);
   Object.assign(incoming, {method, url, headers: {host: '127.0.0.1:4174'}});
-  let status, result;
+  let status, headers, result;
   await server.listeners('request')[0](incoming, {
-    writeHead(value) { status = value; },
-    end(value) { result = JSON.parse(value); },
+    writeHead(value, responseHeaders) { status = value; headers = responseHeaders; },
+    end(value) { result = headers['Content-Type'].startsWith('application/json') ? JSON.parse(value) : value.toString(); },
   });
   return {status, body: result};
 }
@@ -34,6 +34,16 @@ function setup(t, fetchImpl) {
   const server = open();
   return {runsDir, open, server, send: (method, url, body) => request(server, method, url, body)};
 }
+
+test('the eval serves its page and map assets', async t => {
+  const {send} = setup(t);
+  const page = await send('GET', '/eval/');
+  assert.equal(page.status, 200);
+  const pageAssets = [...page.body.matchAll(/(?:href|src)="(\/[^"]+)"/g)].map(([, path]) => path);
+  for (const path of [...pageAssets, '/assets/core.svg?v=0.0.6']) {
+    assert.equal((await send('GET', path)).status, 200, path);
+  }
+});
 
 function answer(payload) {
   const {abstract} = JSON.parse(payload.messages.at(-1).content);

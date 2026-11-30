@@ -1,6 +1,6 @@
-# BNITZ language
+# BNITZ Lang
 
-BNITZ is a visual language for mapping scientific papers. See the rules of the language in [RULES.md](../RULES.md).
+BNITZ Lang is a visual language for mapping scientific papers. See the rules of the language in [RULES.md](../RULES.md).
 
 ## `.bnitz` formats
 

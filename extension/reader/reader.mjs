@@ -49,7 +49,7 @@ function elapsedSeconds(started) {
 }
 
 function logPrefix(arxivId) {
-  return `[BNITZ] [${arxivId}]`;
+  return `[BNITZ Lang] [${arxivId}]`;
 }
 
 function logStepTimes(arxivId, response, hasBody, failed) {
@@ -93,8 +93,10 @@ async function mapPaper({title, abstract, authors, affiliations, date, body}, ar
     const failed = !response.ok || Boolean(result?.error);
     logStepTimes(arxivId, response, body.length > 0, failed);
     if (failed) {
-      const message = typeof result?.error === 'string' && result.error;
-      throw new WorkerResponseError(response.status, message || 'BNITZ generation failed.');
+      const message = typeof result?.error === 'string' ? result.error : '';
+      // Older Worker versions use the previous product name in their errors.
+      const displayMessage = message.replace(/\bBNITZ(?! Lang\b)(?= )/g, 'BNITZ Lang');
+      throw new WorkerResponseError(response.status, displayMessage || 'BNITZ Lang generation failed.');
     }
     const article = BNITZModel.validateArxiv(result?.map ?? result, {arxivId, abstract, body: bodyText(body)});
     if (typeof result?.decision_note === 'string' && result.decision_note.trim()) {
@@ -137,7 +139,7 @@ async function start() {
   current = {tabKey, controller};
 
   if (!requested) {
-    status.textContent = 'BNITZ works on arXiv HTML papers.';
+    status.textContent = 'BNITZ Lang works on arXiv HTML papers.';
     return;
   }
   if (requested.format !== 'html') {
@@ -157,7 +159,7 @@ async function start() {
     console.info(`${prefix} Reading paper…`);
     const extracted = await chrome.tabs.sendMessage(tab.id, {type: 'bnitz-paper'}).catch(() => null);
     signal.throwIfAborted();
-    if (!extracted?.abstract) throw new Error(extracted?.error ?? 'Reload this arXiv HTML page to connect BNITZ.');
+    if (!extracted?.abstract) throw new Error(extracted?.error ?? 'Reload this arXiv HTML page to connect BNITZ Lang.');
     const paper = arxivPaperFromUrl(extracted.source);
     if (paper?.format !== 'html' || !paper.version || paper.paperId !== requested.paperId || (requested.version && requested.id !== paper.id)) {
       throw new Error('Could not verify the arXiv HTML revision.');
@@ -178,7 +180,7 @@ async function start() {
         type: 'bnitz-highlight', arxivId: article.arxivId, snapshotId: extracted.snapshotId, ranges: planet.highlights,
       }).catch(() => null);
       if (signal.aborted || request !== selection) return;
-      if (!answer || answer.error) status.textContent = answer?.error ?? 'BNITZ could not connect to the page.';
+      if (!answer || answer.error) status.textContent = answer?.error ?? 'BNITZ Lang could not connect to the page.';
     });
     current.article = article;
     exportButton.disabled = false;
@@ -192,7 +194,7 @@ async function start() {
     status.textContent = message;
     if (error instanceof WorkerResponseError) {
       const link = document.createElement('a');
-      link.href = 'https://github.com/enricobottazzi/bnitz/blob/main/extension/ERRORS.md';
+      link.href = 'https://github.com/bnitzlab/bnitz-lang/blob/main/extension/ERRORS.md';
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
       link.textContent = 'ERRORS.md';

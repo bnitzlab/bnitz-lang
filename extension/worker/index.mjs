@@ -14,7 +14,7 @@ class RequestError extends Error {
 }
 
 async function readJson(message, limit) {
-  const tooLarge = () => new RequestError(413, 'The paper text is too large for BNITZ generation.');
+  const tooLarge = () => new RequestError(413, 'The paper text is too large for BNITZ Lang generation.');
   if (Number(message.headers.get('Content-Length')) > limit) throw tooLarge();
   const decoder = new TextDecoder();
   let size = 0, text = '';
@@ -32,15 +32,15 @@ async function readJson(message, limit) {
   try {
     return JSON.parse(text + decoder.decode());
   } catch {
-    throw new RequestError(400, 'BNITZ generation requires a JSON request.');
+    throw new RequestError(400, 'BNITZ Lang generation requires a JSON request.');
   }
 }
 
 async function complete(request, env, body, timeout) {
-  if (!env.OPENROUTER_API_KEY) throw new RequestError(503, 'BNITZ generation is unavailable.');
+  if (!env.OPENROUTER_API_KEY) throw new RequestError(503, 'BNITZ Lang generation is unavailable.');
   const key = request.headers.get('CF-Connecting-IP') || 'unknown';
   const {success} = await env.GENERATION_RATE.limit({key});
-  if (!success) throw new RequestError(429, 'Too many BNITZ requests. Try again in a minute.', {'Retry-After': '60'});
+  if (!success) throw new RequestError(429, 'Too many BNITZ Lang requests. Try again in a minute.', {'Retry-After': '60'});
 
   const signal = AbortSignal.timeout(timeout);
   let response, result;
@@ -54,13 +54,13 @@ async function complete(request, env, body, timeout) {
     });
     result = await readJson(response, 256 * 1024);
   } catch {
-    if (signal.aborted) throw new RequestError(504, 'BNITZ generation timed out.');
+    if (signal.aborted) throw new RequestError(504, 'BNITZ Lang generation timed out.');
   }
   if (response?.status === 402 || result?.error?.metadata?.limit_source === 'openrouter_key_limit') {
-    throw new RequestError(402, 'BNITZ generation has reached its spending limit.');
+    throw new RequestError(402, 'BNITZ Lang generation has reached its spending limit.');
   }
   if (response?.status === 429) throw new RequestError(429, 'The model is busy. Try again shortly.');
-  if (!response?.ok || !result || result.error) throw new RequestError(502, 'BNITZ could not reach its model.');
+  if (!response?.ok || !result || result.error) throw new RequestError(502, 'BNITZ Lang could not reach its model.');
   return result.choices?.[0]?.message?.content;
 }
 
@@ -72,7 +72,7 @@ const isBody = value => Array.isArray(value) && value.every((block, index) =>
 export default {
   async fetch(request, env) {
     if (new URL(request.url).pathname !== '/v1/paper-map') {
-      return Response.json({error: 'Unknown BNITZ endpoint.'}, {status: 404});
+      return Response.json({error: 'Unknown BNITZ Lang endpoint.'}, {status: 404});
     }
     if (request.method !== 'POST') return Response.json({error: 'Use POST.'}, {status: 405, headers: {Allow: 'POST'}});
     const headers = new Headers({'Access-Control-Expose-Headers': 'BNITZ-Cache, Server-Timing'});
@@ -89,7 +89,7 @@ export default {
       const paper = arxivPaper(arxivId);
       if (!paper?.version || arxivId.length > 128 || !isText(title) || !isText(abstract) ||
           !isTextList(authors) || !isTextList(affiliations) || (date !== null && !isText(date)) || !isBody(body)) {
-        throw new RequestError(400, 'Invalid BNITZ generation input.');
+        throw new RequestError(400, 'Invalid BNITZ Lang generation input.');
       }
       const input = {arxivId, title, abstract, authors, affiliations, date, body: body.map(({id, text}) => ({id, text}))};
       const text = {arxivId, abstract, body: bodyText(body)};
@@ -121,7 +121,7 @@ export default {
         for (const [name, value] of Object.entries(error.headers ?? {})) headers.set(name, value);
         return Response.json({error: error.message}, {status: error.status, headers});
       }
-      return Response.json({error: 'BNITZ could not generate a valid result.'}, {status: 502, headers});
+      return Response.json({error: 'BNITZ Lang could not generate a valid result.'}, {status: 502, headers});
     }
   },
 };
