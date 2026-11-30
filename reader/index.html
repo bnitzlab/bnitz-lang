@@ -12,12 +12,12 @@
       document.documentElement.classList.add('article-home');
     }
   </script>
-  <link rel="stylesheet" href="/reader.css?v=0.0.52">
+  <link rel="stylesheet" href="/reader.css?v=0.0.53">
   <script defer src="/vendor/katex.min.js"></script>
   <script defer src="/lang/model.js?v=0.0.13"></script>
-  <script defer src="/lang/view.js?v=0.0.14"></script>
+  <script defer src="/lang/view.js?v=0.0.15"></script>
   <script defer src="/playground.js?v=1"></script>
-  <script defer src="/reader.js?v=0.0.42"></script>
+  <script defer src="/reader.js?v=0.0.43"></script>
 </head>
 <body>
   <header class="sidebar">
@@ -72,7 +72,7 @@
           <div id="map" class="map map-pane" aria-label="BNITZ language map">
             <button type="button" id="new-core" aria-label="Add core" hidden><img src="/assets/core.svg" alt="" width="40" height="40"></button>
           </div>
-          <p id="planet-definition" role="status"></p>
+          <p id="planet-definition" class="planet-definition" role="status"></p>
           <div id="planet-editor" class="icon-actions" role="group" aria-label="Map editing" hidden>
             <button type="button" id="add-planet" aria-label="Add planet" aria-haspopup="menu" popovertarget="planet-menu" disabled>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
@@ -95,10 +95,23 @@
           <div id="legend" class="reader-legend-panel"></div>
         </details>
       </div>
-      <details id="other-examples" hidden>
-        <summary>Other examples</summary>
-        <div id="other-papers" class="readings-list"></div>
-      </details>
+    </section>
+    <details id="other-examples" hidden>
+      <summary>Other examples</summary>
+      <div id="other-papers" class="readings-list"></div>
+    </details>
+    <section id="selected-example" class="article-reader" aria-labelledby="example-title" hidden>
+      <header class="reader-heading">
+        <h2 id="example-title" tabindex="-1"></h2>
+        <p id="example-metadata"></p>
+      </header>
+      <div class="reader-grid">
+        <article id="example-abstract" class="reader-text" tabindex="0"></article>
+        <div class="map-column">
+          <div id="example-map" class="map map-pane" aria-label="BNITZ language map"></div>
+          <p id="example-planet-definition" class="planet-definition" role="status"></p>
+        </div>
+      </div>
     </section>
   </main>
 </body>

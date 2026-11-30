@@ -143,10 +143,10 @@ const BNITZView = (() => {
     return element;
   }
 
-  function map(container, article, onSelect) {
+  function map(container, article, onSelect, filterId = 'planet-lime') {
     const {rings, planets, radius} = layout(article);
     const drawing = svg('svg', {viewBox: `${-radius} ${-radius} ${2 * radius} ${2 * radius}`, 'aria-label': 'BNITZ map'});
-    const filter = svg('filter', {id: 'planet-lime', 'color-interpolation-filters': 'sRGB'});
+    const filter = svg('filter', {id: filterId, 'color-interpolation-filters': 'sRGB'});
     // Tint the white parts of each icon, preserving black ink and transparency.
     filter.append(svg('feColorMatrix', {values: '.87 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0'}));
     const definitions = svg('defs', {});

@@ -56,9 +56,9 @@ async function loadLegend() {
     if (!response.ok) throw new Error('Could not load RULES.md.');
     const definitions = BNITZModel.parseLegendDefinitions(await response.text());
     if (aboutPage) {
-      showLegendRelation = role => {
+      showLegendRelation = (role, target = planetDefinition) => {
         const definition = definitions[role];
-        planetDefinition.textContent = definition ? `${BNITZModel.label({relation: role})} — ${definition}` : '';
+        target.textContent = definition ? `${BNITZModel.label({relation: role})} — ${definition}` : '';
       };
     } else {
       showLegendRelation = BNITZView.legend(legend, definitions);
@@ -84,17 +84,17 @@ function sourceLink(source) {
   }
 }
 
+function renderMetadata(target, paper, action) {
+  const details = [paper.author, paper.year && textElement('time', paper.year), sourceLink(paper.source), action].filter(Boolean);
+  target.replaceChildren(...details.flatMap((part, index) => index ? [' · ', part] : [part]));
+}
+
 function renderHeading() {
   const editing = active === workspace;
   title.textContent = article.title;
   document.title = `BNITZ - ${editing ? 'Playground' : article.title}`;
   abstract.setAttribute('aria-label', article.title ? `${article.title} article text` : 'Article text');
-  const details = [
-    article.author,
-    article.year && textElement('time', article.year),
-    sourceLink(article.source),
-    !editing && !aboutPage && playground].filter(Boolean);
-  metadata.replaceChildren(...details.flatMap((part, index) => index ? [' · ', part] : [part]));
+  renderMetadata(metadata, article, !editing && !aboutPage && playground);
 }
 
 function openWorkspace(document) {
@@ -103,16 +103,13 @@ function openWorkspace(document) {
   location.hash = mapRoute;
 }
 
-function paintArticle() {
-  const scrollTop = abstract.scrollTop;
-  links.clear();
-  segments.length = 0;
-  hovered = null;
-  const ranges = article.spans.flatMap(planet =>
+function paintText(container, paper, marks, onSegment) {
+  const ranges = paper.spans.flatMap(planet =>
     BNITZModel.highlights(planet).map(range => ({...range, planetId: planet.id})));
   const fragment = document.createDocumentFragment();
   let offset = 0;
-  for (const part of article.text.split(/(\r?\n[ \t]*(?:\r?\n)+)/)) {
+  marks.clear();
+  for (const part of paper.text.split(/(\r?\n[ \t]*(?:\r?\n)+)/)) {
     const end = offset + part.length;
     if (part.trim()) {
       const paragraph = document.createElement('p');
@@ -121,26 +118,37 @@ function paintArticle() {
         start: Math.max(0, range.start - offset),
         end: Math.min(part.length, range.end - offset),
       }));
-      BNITZView.paintText(paragraph, part, local, (mark, matches) => links.set(mark, matches), {
+      BNITZView.paintText(paragraph, part, local, (mark, matches) => marks.set(mark, matches), {
         typeset: true,
-        onSegment: (node, start, end) => segments.push({node, start: offset + start, end: offset + end}),
+        onSegment: onSegment && ((node, start, end) => onSegment(node, offset + start, offset + end)),
       });
       fragment.append(paragraph);
     }
     offset = end;
   }
-  abstract.replaceChildren(fragment);
+  container.replaceChildren(fragment);
+}
+
+function paintArticle() {
+  const scrollTop = abstract.scrollTop;
+  segments.length = 0;
+  hovered = null;
+  paintText(abstract, article, links, (node, start, end) => segments.push({node, start, end}));
   abstract.scrollTop = scrollTop;
   highlight();
   updateEditor();
 }
 
-function highlight() {
-  const ids = new Set(hovered ? links.get(hovered).map(range => range.planetId) : selectedId ? [selectedId] : []);
-  BNITZView.select(map, ...ids);
-  for (const [mark, ranges] of links) {
+function highlightTextAndMap(container, marks, hoveredMark, selection) {
+  const ids = new Set(hoveredMark ? marks.get(hoveredMark).map(range => range.planetId) : selection ? [selection] : []);
+  BNITZView.select(container, ...ids);
+  for (const [mark, ranges] of marks) {
     mark.classList.toggle('highlighted', ranges.some(range => ids.has(range.planetId)));
   }
+}
+
+function highlight() {
+  highlightTextAndMap(map, links, hovered, selectedId);
 }
 
 function hoverText(mark) {
@@ -161,15 +169,19 @@ function selectedPlanet() {
   return article.spans.find(planet => planet.id === selectedId);
 }
 
+function paintMap(container, paper, onSelect, filterId) {
+  BNITZView.map(container, paper, onSelect, filterId);
+  for (const planet of paper.spans) {
+    if (planet.highlights?.length === 0) {
+      container.querySelector(`[data-id="${CSS.escape(planet.id)}"]`).setAttribute('aria-label', BNITZModel.label(planet));
+    }
+  }
+}
+
 function redrawMap() {
   planetMenu.hidePopover();
   if (article.core) {
-    BNITZView.map(map, article, selectPlanet);
-    for (const planet of article.spans) {
-      if (planet.highlights?.length === 0) {
-        map.querySelector(`[data-id="${CSS.escape(planet.id)}"]`).setAttribute('aria-label', BNITZModel.label(planet));
-      }
-    }
+    paintMap(map, article, selectPlanet);
   } else {
     newCore.hidden = !article.text.trim();
     map.replaceChildren(newCore);
@@ -366,12 +378,80 @@ function readingRoute(name) {
   return `#readings/${encodeURIComponent(name)}`;
 }
 
+function createExampleReader() {
+  const section = document.querySelector('#selected-example');
+  const heading = document.querySelector('#example-title');
+  const metadata = document.querySelector('#example-metadata');
+  const abstract = document.querySelector('#example-abstract');
+  const map = document.querySelector('#example-map');
+  const definition = document.querySelector('#example-planet-definition');
+  const marks = new Map();
+  let current;
+  let selected;
+  let hovered;
+
+  function hover(mark) {
+    if (hovered === mark) return;
+    hovered = mark;
+    highlightTextAndMap(map, marks, hovered, selected);
+  }
+
+  function select(planet) {
+    selected = planet && planet.id !== selected ? planet.id : null;
+    hovered = null;
+    showLegendRelation?.(selected ? planet.relation ?? 'core' : null, definition);
+    highlightTextAndMap(map, marks, hovered, selected);
+  }
+
+  abstract.addEventListener('pointerover', event => {
+    if (event.pointerType !== 'touch') hover(event.target.closest('mark'));
+  });
+  abstract.addEventListener('pointerleave', () => hover(null));
+  map.addEventListener('pointerdown', event => {
+    if (event.target.closest('.planet')) event.preventDefault();
+  });
+  section.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+      select(null);
+    }
+  });
+
+  return (focus = false) => {
+    const name = new URLSearchParams(location.search).get('paper');
+    const entry = name ? pages.get(readingRoute(name)) : undefined;
+    if (entry !== current) {
+      current?.row?.removeAttribute('aria-current');
+      current = entry;
+      section.hidden = !entry;
+      if (entry) {
+        const paper = entry.article;
+        entry.row?.setAttribute('aria-current', 'true');
+        otherExamples.open = true;
+        heading.textContent = paper.title;
+        renderMetadata(metadata, paper);
+        abstract.setAttribute('aria-label', `${paper.title} article text`);
+        paintText(abstract, paper, marks);
+        abstract.scrollTop = 0;
+        paintMap(map, paper, select, 'example-planet-lime');
+        selected = hovered = null;
+        definition.textContent = '';
+      }
+    }
+    if (entry && focus) {
+      heading.focus({preventScroll: true});
+      section.scrollIntoView({block: 'nearest'});
+    }
+  };
+}
+
+const showExample = aboutPage ? createExampleReader() : null;
 otherPapers.addEventListener('click', event => {
   const row = event.target.closest('a');
   if (!row || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
-  history.pushState(null, '', row.href);
-  show();
+  if (location.href !== row.href) history.pushState(null, '', row.href);
+  showExample(true);
 });
 
 function show() {
@@ -386,15 +466,9 @@ function show() {
   }
   const previous = active;
   if (location.hash === mapRoute && !workspace) history.replaceState(null, '', playgroundLink.hash);
-  const paper = new URLSearchParams(location.search).get('paper');
-  const route = aboutPage ? (paper ? readingRoute(paper) : aboutRoute) : location.hash;
-  active = pages.get(route) ?? (aboutPage ? pages.get(aboutRoute) : undefined);
+  const route = aboutPage ? aboutRoute : location.hash;
+  active = pages.get(route);
   if (active === previous) return;
-  if (aboutPage) {
-    if (previous?.row) previous.row.hidden = false;
-    if (active?.row) active.row.hidden = true;
-    otherExamples.open = false;
-  }
   const importing = route === playgroundLink.hash;
   cancelImport();
   arxivImport.reset();
@@ -459,9 +533,8 @@ async function loadHome() {
   const [response] = await Promise.all([fetch('/about.bnitz'), loadLegend()]);
   if (!response.ok) throw new Error('Could not load the About article.');
   const article = BNITZModel.validate(await response.json());
-  const about = {article, author: article.author, year: article.year};
-  pages.set(aboutRoute, about);
-  if (!new URLSearchParams(location.search).has('paper')) show();
+  pages.set(aboutRoute, {article});
+  show();
 
   const {entries, customLibrary} = await examples;
   for (const entry of entries) pages.set(readingRoute(entry.name), entry);
@@ -469,16 +542,14 @@ async function loadHome() {
   if (featured.length) {
     const url = new URL(location.href);
     url.hash = '';
-    url.searchParams.delete('paper');
-    for (const entry of [about, ...featured]) {
-      if (entry.name) url.searchParams.set('paper', entry.name);
+    for (const entry of featured) {
+      url.searchParams.set('paper', entry.name);
       entry.row = readingLink(entry, url.href);
-      entry.row.hidden = entry === active;
       otherPapers.append(entry.row);
     }
     otherExamples.hidden = false;
   }
-  show();
+  showExample();
 }
 
 async function load() {
@@ -514,7 +585,7 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !document.querySelector(':popover-open') && (selectedId || hovered)) selectPlanet(null);
 });
 window.addEventListener('hashchange', show);
-if (aboutPage) window.addEventListener('popstate', show);
+if (aboutPage) window.addEventListener('popstate', () => showExample());
 show();
 load().catch(error => {
   status.textContent = error.message;
