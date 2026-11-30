@@ -14,13 +14,12 @@
     set -eo pipefail
     worker_origin=https://bnitz-routing-0-2-3.enricobottazzi.workers.dev
     out=$(mktemp -d)
-    git archive HEAD extension assets lang bnitz.css RULES.md | tar -x -C "$out"
+    git archive HEAD extension lang RULES.md | tar -x -C "$out"
     version=$(node -p 'require(process.argv[1]).version' "$out/extension/manifest.json")
     npm --prefix "$out/extension" test
     BNITZ_WORKER_ORIGIN="$worker_origin" npm --prefix "$out/extension" run build
     (cd "$out/extension/dist" && zip -qr "$out/BNITZ-v$version.zip" \
-      manifest.json bnitz.css reader icons lang/*.js \
-      assets/{core,problem,background,method,implication,evidence,scope,favicon}.svg)
+      manifest.json bnitz.css reader icons lang assets)
     printf '%s\n' "$out/BNITZ-v$version.zip"
   )
   ```
@@ -46,7 +45,7 @@ Unzip the package. In a Chrome test profile with one copy of BNITZ enabled, open
 - [ ] Check **Store listing** for outdated descriptions, screenshots, and support links. Update any that no longer match the build.
 - [ ] Check **Privacy**. Update the single purpose, permission justifications, data categories, and privacy policy URL where needed. If data handling changed, review the listing disclosure, side panel disclosure, and privacy policy together before confirming the data use declarations.
 - [ ] Check **Distribution** for the intended audience and countries. An update stays on the existing channel unless you change it. Update **Test instructions** if reviewers need special steps or access.
-- [ ] Check the public GitHub paths for [RULES.md](https://github.com/enricobottazzi/bnitz/blob/main/RULES.md), [ERRORS.md](https://github.com/enricobottazzi/bnitz/blob/main/extension/ERRORS.md), and [PRIVACY.md](https://github.com/enricobottazzi/bnitz/blob/main/extension/PRIVACY.md). Open them while signed out.
+- [ ] Check the public GitHub paths for [RULES.md](https://github.com/bnitzlab/bnitz-lang/blob/main/RULES.md), [ERRORS.md](https://github.com/bnitzlab/bnitz-lang/blob/main/extension/ERRORS.md), and [PRIVACY.md](https://github.com/bnitzlab/bnitz-lang/blob/main/extension/PRIVACY.md). Open them while signed out.
 - [ ] Save the draft and click **Submit for review**. Turn off automatic publishing in the confirmation dialog if you want to publish manually after approval. [Chrome’s update guide](https://developer.chrome.com/docs/webstore/update)
 - [ ] Archive the exact submitted ZIP in [packages/](packages/README.md) and record its SHA-256.
 

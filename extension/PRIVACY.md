@@ -14,4 +14,4 @@ Cloudflare caches the completed map and the model’s one-sentence decision note
 
 BNITZ uses this data to generate, cache, and display paper maps and highlights and to protect the generation service from abuse. [Chrome Web Store privacy policy requirements](https://developer.chrome.com/docs/webstore/program-policies/privacy)
 
-For privacy questions, use the [BNITZ issue tracker](https://github.com/enricobottazzi/bnitz/issues).
+For privacy questions, use the [BNITZ issue tracker](https://github.com/bnitzlab/bnitz-lang/issues).

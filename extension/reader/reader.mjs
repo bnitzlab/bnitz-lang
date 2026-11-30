@@ -192,7 +192,7 @@ async function start() {
     status.textContent = message;
     if (error instanceof WorkerResponseError) {
       const link = document.createElement('a');
-      link.href = 'https://github.com/enricobottazzi/bnitz/blob/main/extension/ERRORS.md';
+      link.href = 'https://github.com/bnitzlab/bnitz-lang/blob/main/extension/ERRORS.md';
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
       link.textContent = 'ERRORS.md';

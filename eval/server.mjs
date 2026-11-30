@@ -362,8 +362,9 @@ export function createEvalServer({runsDir = join(directory, 'runs'), apiKey = pr
       if (request.method !== 'GET') fail('Endpoint not found.', 404);
       let file;
       if (url.pathname === '/' || url.pathname === '/eval' || url.pathname === '/eval/') file = join(directory, 'index.html');
-      else if (/^\/eval\/(app\.js|style\.css)$/.test(url.pathname)) file = join(root, url.pathname.slice(1));
-      else if (/^\/lang\/(model|view)\.js$/.test(url.pathname) || url.pathname === '/vendor/katex.min.js' || /^\/assets\/[\w-]+\.svg$/.test(url.pathname)) file = join(root, url.pathname.slice(1));
+      else if (/^\/eval\/(app\.js|style\.css|vendor\/katex\.min\.js)$/.test(url.pathname)) file = join(root, url.pathname.slice(1));
+      else if (/^\/lang\/(model|view)\.js$/.test(url.pathname)) file = join(root, url.pathname.slice(1));
+      else if (/^\/assets\/[\w-]+\.svg$/.test(url.pathname)) file = join(root, 'lang', url.pathname.slice(1));
       if (!file) fail('Page not found.', 404);
       const content = readFileSync(file);
       const types = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml'};
@@ -375,5 +376,5 @@ export function createEvalServer({runsDir = join(directory, 'runs'), apiKey = pr
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT || 4174);
-  createEvalServer().listen(port, '127.0.0.1', () => console.log(`BNITZ eval: http://127.0.0.1:${port}/eval/`));
+  createEvalServer().listen(port, '127.0.0.1', () => console.log(`BNITZ Lang eval: http://127.0.0.1:${port}/eval/`));
 }

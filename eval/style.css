@@ -26,7 +26,7 @@ textarea { display: block; width: 100%; resize: vertical; padding: 12px; border:
 .eyebrow { font-size: .75rem; text-transform: uppercase; letter-spacing: .12em; }
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
 .topbar { margin: 0 48px; padding: 24px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 20px; align-items: center; }
-.wordmark { font-size: 1.625rem; letter-spacing: -.04em; text-decoration: none; }
+.wordmark { font-size: 1.625rem; letter-spacing: -.04em; text-decoration: none; white-space: nowrap; }
 .wordmark span { color: var(--muted); font-size: 1rem; letter-spacing: 0; margin-left: 8px; }
 #error { margin: 20px 48px 0; padding: 14px 18px; color: #962b20; background: #fff1ee; border: 1px solid #edbfb7; }
 .setup { max-width: 620px; margin: 40px auto; padding: 0 24px; }
@@ -59,7 +59,7 @@ progress::-moz-progress-bar { background: #a7c200; }
 .abstract-details p { max-width: 85ch; margin-top: 16px; font-size: 1rem; line-height: 1.7; white-space: pre-wrap; }
 .notice { display: flex; justify-content: space-between; gap: 24px; align-items: center; padding: 20px; margin-top: 32px; background: #f4f6f0; }
 .notice button { flex-shrink: 0; }
-.reveal-panel { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px; margin-top: 24px; border: 1px solid var(--line); }
+.reveal-panel { padding: 20px; margin-top: 24px; border: 1px solid var(--line); }
 .pair { margin-top: 36px; }
 .pair-heading { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .map-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
@@ -101,7 +101,7 @@ mark { background: var(--lime); color: inherit; box-decoration-break: clone; }
 }
 @media (max-width: 700px) {
   .topbar { margin-inline: 20px; gap: 12px; padding-block: 18px; }
-  .topbar .actions { gap: 8px; justify-content: flex-end; }
+  .topbar .actions { min-width: 0; gap: 8px; justify-content: flex-end; }
   #save-status { width: 100%; text-align: right; font-size: .75rem; }
   .topbar button { font-size: .875rem; padding-inline: 10px; }
   #error { margin-inline: 20px; }
@@ -118,7 +118,6 @@ mark { background: var(--lime); color: inherit; box-decoration-break: clone; }
   .map-pair { grid-template-columns: 1fr; gap: 18px; }
   .map { height: 260px; }
   .notice { flex-direction: column; align-items: flex-start; }
-  .reveal-panel { flex-wrap: wrap; }
   .paper-footer { flex-wrap: wrap; }
   #paper-progress { order: -1; width: 100%; text-align: center; }
 }
