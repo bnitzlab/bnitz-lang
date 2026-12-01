@@ -1,22 +1,6 @@
-import {readFileSync} from 'node:fs';
 import BNITZModel from '../../lang/model.js';
 
-const rules = readFileSync(new URL('../../RULES.md', import.meta.url), 'utf8');
-export const roleDefinitions = Object.entries(BNITZModel.parseLegendDefinitions(rules))
-  .map(([role, definition]) => `- ${role}: ${definition}`).join('\n');
-
-const mapSystemPrompts = {
-  original: `Map the abstract using the metadata as context.
-
-Identify the core first. Choose the contribution someone would cite. Then add only the distinct points needed to understand it. Prefer a shallow map. Nest planets when it clarifies a relationship.
-
-Keep brief qualifiers with their claim. Group highlights that make the same point.
-Give each planet one or more verbatim highlights that each occur once in the abstract. Put the clearest excerpt first and keep only the context needed.
-
-${roleDefinitions}
-
-Use unique IDs. The core has relation "core" and parent "". The other planets use parent IDs that lead back to the core.`,
-  lean: `Map the abstract as in the worked examples.
+const mapSystemPrompt = `Map the abstract as in the worked examples.
 
 Use the title to identify the main contribution; select the passages stating it as the core. Add distinct points needed to understand it. Group excerpts making one point and preserve qualifiers.
 
@@ -32,8 +16,7 @@ Choose roles clause by clause: observations that assess the parent are Evidence;
 
 Return JSON with "planets" and "decision_note". Use unique IDs, exactly one core with parent "", and direct parents connecting every other planet to it. Each planet needs one or more verbatim excerpts occurring exactly once in the abstract, clearest first. Assign each excerpt to only one planet.
 
-Write one decision_note sentence explaining your hardest role, grouping, or attachment choice using a specific abstract detail.`,
-};
+Write one decision_note sentence explaining your hardest role, grouping, or attachment choice using a specific abstract detail.`;
 
 const bodyPassageSystemPrompt = `Extend the abstract map with body highlights as in the worked example. For each planet, read its abstract excerpts and its role relative to its parent.
 
@@ -72,9 +55,8 @@ function promptMessages(system, examples) {
   ];
 }
 
-export function mapRecipe(examples, variant = 'lean') {
-  if (!Object.hasOwn(mapSystemPrompts, variant)) throw new Error(`Unknown abstract prompt: ${variant}`);
-  const messages = promptMessages(mapSystemPrompts[variant], examples);
+export function mapRecipe(examples) {
+  const messages = promptMessages(mapSystemPrompt, examples);
   const settings = {
     model: 'openai/gpt-6-luna',
     max_tokens: 6000,

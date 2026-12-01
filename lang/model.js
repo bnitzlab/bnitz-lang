@@ -8,23 +8,6 @@ const BNITZModel = (() => {
     scope: ['Scope', 5, 'scope'],
   };
 
-  function parseLegendDefinitions(markdown) {
-    const legend = markdown.split(/^##[ \t]+Legend[ \t]*\r?$/m)[1]?.split(/^#{1,2}[ \t]/m)[0] ?? '';
-    const definitions = {};
-    for (const line of legend.split('\n')) {
-      const cells = line.trim().match(/^\|[^|]*\|\s*([^|]+?)\s*\|\s*(.+?)\s*\|$/);
-      if (!cells) continue;
-      const role = cells[1].replaceAll('**', '').trim().toLowerCase();
-      if (role === 'core' || Object.hasOwn(relations, role)) {
-        definitions[role] = cells[2].trim().replaceAll('\\|', '|');
-      }
-    }
-    for (const role of ['core', ...Object.keys(relations)]) {
-      if (!definitions[role]) throw new Error(`Missing ${role} definition in RULES.md.`);
-    }
-    return definitions;
-  }
-
   function validRange(text, start, end) {
     const boundary = index => !/[\uDC00-\uDFFF]/.test(text.charAt(index));
     return Number.isInteger(start) && Number.isInteger(end) && start >= 0 && end <= text.length &&
@@ -77,7 +60,7 @@ const BNITZModel = (() => {
     for (const span of spans) {
       if (span === root) continue;
       if (typeof span.relation !== 'string' || !Object.hasOwn(relations, span.relation) || !byId.has(span.parent)) {
-        throw new Error('Every attached planet needs an SPST relation and a parent.');
+        throw new Error('Every attached planet needs a valid relation and a parent.');
       }
       const visited = new Set([span.id]);
       let parent = byId.get(span.parent);
@@ -92,44 +75,6 @@ const BNITZModel = (() => {
 
   const label = span => relations[span.relation]?.[0] ?? 'Core';
   const highlights = span => span.highlights ?? [{start: span.start, end: span.end}];
-
-  // Track a textarea edit in UTF-16 offsets, keeping insertions at a passage's
-  // edges outside the passage. Deleted anchors stay empty until re-highlighted.
-  function editText(document, text, selection) {
-    const before = document.text;
-    if (text === before) return document;
-    if (selection?.inputType?.endsWith('Backward') && selection.start === selection.end && text.length < before.length) {
-      selection = {...selection, start: Math.max(0, selection.start + text.length - before.length)};
-    }
-    let start = 0;
-    while (start < (selection?.start ?? before.length) && start < text.length && before[start] === text[start]) start++;
-    if (start > 0 && (/[\uDC00-\uDFFF]/.test(before.charAt(start)) || /[\uDC00-\uDFFF]/.test(text.charAt(start)))) start--;
-    let oldEnd = before.length;
-    let newEnd = text.length;
-    while (oldEnd > (selection?.end ?? 0) && newEnd > (selection ? start : 0) && before[oldEnd - 1] === text[newEnd - 1]) {
-      oldEnd--;
-      newEnd--;
-    }
-    start = Math.min(start, oldEnd, newEnd);
-    if (/[\uDC00-\uDFFF]/.test(before.charAt(oldEnd))) { oldEnd++; newEnd++; }
-    const delta = newEnd - oldEnd;
-    const move = range => {
-      const from = range.start >= oldEnd ? range.start + delta : Math.min(range.start, start);
-      const to = range.end <= start ? range.end : range.end >= oldEnd ? range.end + delta : newEnd;
-      return {...range, start: from, end: Math.max(from, to)};
-    };
-    return {...document, text, spans: document.spans.map(span => {
-      const next = {...span, ...move({start: span.start, end: span.end})};
-      if (span.highlights) {
-        next.highlights = span.highlights.map(move).filter(range => validRange(text, range.start, range.end));
-        if (!validRange(text, next.start, next.end) && next.highlights.length) {
-          const {start, end} = next.highlights[0];
-          Object.assign(next, {start, end});
-        }
-      }
-      return next;
-    })};
-  }
 
   const point = angle => [Math.sin(angle), -Math.cos(angle)];
   const turn = 2 * Math.PI;
@@ -198,7 +143,7 @@ const BNITZModel = (() => {
     return {rings, planets, radius: root.radius + gap};
   }
 
-  return {parseLegendDefinitions, relations, validRange, validate, validateAbstractMap, validateArxiv, label, highlights, editText, relationDirection, planetRadius, layout};
+  return {relations, validRange, validate, validateAbstractMap, validateArxiv, label, highlights, relationDirection, layout};
 })();
 
 if (typeof module !== 'undefined') module.exports = BNITZModel;

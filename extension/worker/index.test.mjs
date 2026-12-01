@@ -54,7 +54,7 @@ test('Worker sends six abstract examples to GPT-6 Luna with the selected prompt'
   const examples = JSON.parse(readFileSync(new URL('./abstract-map-examples.json', import.meta.url), 'utf8'));
   assert.equal(examples.length, 6);
   assert.ok(examples.some(example => example.input.title.startsWith('DeepSeek-R1:')));
-  const recipe = mapRecipe(examples, 'lean');
+  const recipe = mapRecipe(examples);
   const {send, model} = setup(t, [abstractMap]);
   assert.equal((await send(abstractOnly)).status, 200);
 

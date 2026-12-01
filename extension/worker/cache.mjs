@@ -21,7 +21,7 @@ export async function openPaperCache(namespace, {arxivId, abstract, body}, recip
       try {
         await namespace.put(key, JSON.stringify(result), {expirationTtl: ttl, metadata: {fingerprint}});
       } catch {
-        // A cache write failure does not prevent the reader from using the result.
+        // Return the generated map even if the cache write fails.
       }
     },
   };

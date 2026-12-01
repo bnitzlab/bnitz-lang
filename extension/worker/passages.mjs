@@ -1,4 +1,4 @@
-import {bodySeparator} from '../reader/arxiv.mjs';
+import {bodySeparator} from '../arxiv.mjs';
 import {uniqueRange} from './map.mjs';
 
 export async function generateBodyHighlights(paper, map, recipe, complete) {

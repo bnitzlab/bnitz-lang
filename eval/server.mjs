@@ -7,16 +7,16 @@ import {isDeepStrictEqual} from 'node:util';
 import BNITZModel from '../lang/model.js';
 import {mapRecipe} from '../extension/worker/recipes.mjs';
 import {generateMap} from '../extension/worker/map.mjs';
-import {arxivPaperFromUrl} from '../extension/reader/arxiv.mjs';
+import {arxivPaperFromUrl} from '../extension/arxiv.mjs';
 
 const directory = dirname(fileURLToPath(import.meta.url));
 const root = dirname(directory);
 const examples = JSON.parse(readFileSync(join(root, 'extension/worker/abstract-map-examples.json'), 'utf8'));
 const exampleIds = examples.map(example => {
-  const document = JSON.parse(readFileSync(join(root, example.readerMap), 'utf8'));
+  const document = JSON.parse(readFileSync(join(root, example.mapFile), 'utf8'));
   return {input: example.input, id: arxivPaperFromUrl(document.source)?.paperId};
 }).filter(example => example.id);
-const defaultRecipe = mapRecipe(examples, 'lean');
+const defaultRecipe = mapRecipe(examples);
 const defaults = {
   models: [defaultRecipe.settings.model],
   prompts: {
@@ -185,7 +185,7 @@ export function createEvalServer({runsDir = join(directory, 'runs'), apiKey = pr
       id = created_at.replace(/[:.]/g, '-');
     }
     const recipes = Object.fromEntries(['A', 'B'].map(key => {
-      const recipe = mapRecipe(runExamples[key], 'lean');
+      const recipe = mapRecipe(runExamples[key]);
       recipe.messages[0].content = prompts[key];
       recipe.settings.model = models[0];
       return [key, recipe];

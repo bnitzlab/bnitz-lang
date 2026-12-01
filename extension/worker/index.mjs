@@ -1,6 +1,6 @@
 import BNITZModel from '../../lang/model.js';
 import {recipes} from '../worker-dist/recipe.mjs';
-import {arxivPaper, bodySeparator, bodyText} from '../reader/arxiv.mjs';
+import {arxivPaper, bodySeparator, bodyText} from '../arxiv.mjs';
 import {openPaperCache} from './cache.mjs';
 import {generateMap} from './map.mjs';
 import {generateBodyHighlights, paperMap} from './passages.mjs';

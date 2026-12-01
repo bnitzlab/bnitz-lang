@@ -1,21 +1,14 @@
 const BNITZView = (() => {
-  const {relations, label, relationDirection, layout} = BNITZModel;
+  const {relations, label, layout} = BNITZModel;
   const coreIcon = 'core';
-  const iconUrl = icon => `../assets/${icon}.svg?v=0.0.6`;
-
-  function textElement(tag, text) {
-    const element = document.createElement(tag);
-    element.textContent = text;
-    return element;
-  }
+  const iconUrl = icon => `../assets/${icon}.svg`;
 
   function download(article, filename) {
     const data = JSON.stringify(article, null, 2) + '\n';
     const url = URL.createObjectURL(new Blob([data], {type: 'application/json'}));
     const link = document.createElement('a');
     link.href = url;
-    const title = article.title?.trim().replace(/[\u0000-\u001f<>:"/\\|?*]/g, '-').replace(/[. ]+$/g, '');
-    link.download = filename ?? `${title || 'paper'}.bnitz`;
+    link.download = filename;
     document.body.append(link);
     link.click();
     link.remove();
@@ -30,16 +23,13 @@ const BNITZView = (() => {
     /\x60\x60(?<quote>[^\x60\r\n]+?)''/,
   ].map(pattern => pattern.source).join('|'), 'gd');
 
-  function paintText(container, text, ranges, onMark, {typeset = false, onSegment} = {}) {
+  function paintText(container, text, ranges) {
     const cuts = [...new Set([0, text.length, ...ranges.flatMap(({start, end}) => [start, end])])].sort((a, b) => a - b);
     function append(parent, start, end, content) {
       const node = typeof content === 'string' ? document.createTextNode(content) : content;
-      onSegment?.(node, start, end);
-      const matches = ranges.filter(range => range.start < end && range.end > start);
-      if (!matches.length) return parent.append(node);
+      if (!ranges.some(range => range.start < end && range.end > start)) return parent.append(node);
       const mark = document.createElement('mark');
       mark.append(node);
-      onMark?.(mark, matches);
       parent.append(mark);
     }
 
@@ -86,55 +76,8 @@ const BNITZView = (() => {
     }
 
     const fragment = document.createDocumentFragment();
-    if (typeset) render(fragment, 0, text.length);
-    else plain(fragment, 0, text.length);
+    render(fragment, 0, text.length);
     container.replaceChildren(fragment);
-  }
-
-  function legend(container, definitions, onSelect) {
-    container.insertAdjacentHTML('beforeend', `
-      <div id="relation-clock"></div>
-      <p id="relation-definition" aria-live="polite"></p>
-    `);
-    const clock = container.querySelector('#relation-clock');
-    const definition = container.querySelector('#relation-definition');
-    const buttons = new Map();
-
-    function showRelation(key) {
-      const entry = buttons.get(key);
-      if (!entry || entry.button.getAttribute('aria-pressed') === 'true') return;
-      clock.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
-      entry.button.setAttribute('aria-pressed', 'true');
-      definition.textContent = entry.description;
-    }
-
-    const entries = {
-      core: ['Core', null, coreIcon],
-      ...relations,
-    };
-    for (const [key, [label, slot, icon]] of Object.entries(entries)) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.dataset.relation = key;
-      button.setAttribute('aria-pressed', 'false');
-      button.setAttribute('aria-controls', definition.id);
-      const [x, y] = slot == null ? [0, 0] : relationDirection(slot);
-      button.style.setProperty('--clock-x', `${50 + x * 35.5}%`);
-      button.style.setProperty('--clock-y', `${50 + y * 35.5}%`);
-      const symbol = document.createElement('img');
-      symbol.className = 'legend-symbol';
-      symbol.src = iconUrl(icon);
-      symbol.alt = '';
-      button.append(symbol, textElement('span', label));
-      button.addEventListener('click', () => {
-        onSelect?.(key);
-        showRelation(key);
-      });
-      buttons.set(key, {button, description: `${label} — ${definitions[key]}`});
-      clock.append(button);
-    }
-    showRelation('core');
-    return showRelation;
   }
 
   function svg(tag, attributes) {
@@ -177,11 +120,11 @@ const BNITZView = (() => {
     container.replaceChildren(drawing);
   }
 
-  function select(container, ...ids) {
+  function select(container, id) {
     for (const node of container.querySelectorAll('.planet')) {
-      node.setAttribute('aria-pressed', String(ids.includes(node.dataset.id)));
+      node.setAttribute('aria-pressed', String(id === node.dataset.id));
     }
   }
 
-  return {textElement, download, legend, paintText, map, select};
+  return {download, paintText, map, select};
 })();

@@ -14,17 +14,17 @@
     set -eo pipefail
     worker_origin=https://bnitz-routing-0-2-3.enricobottazzi.workers.dev
     out=$(mktemp -d)
-    git archive HEAD extension lang RULES.md | tar -x -C "$out"
+    git archive HEAD extension lang | tar -x -C "$out"
     version=$(node -p 'require(process.argv[1]).version' "$out/extension/manifest.json")
     npm --prefix "$out/extension" test
     BNITZ_WORKER_ORIGIN="$worker_origin" npm --prefix "$out/extension" run build
     (cd "$out/extension/dist" && zip -qr "$out/BNITZ-Lang-v$version.zip" \
-      manifest.json bnitz.css reader icons lang assets)
+      manifest.json arxiv.mjs bnitz.css panel icons lang assets)
     printf '%s\n' "$out/BNITZ-Lang-v$version.zip"
   )
   ```
 
-- [x] Open the ZIP. Confirm `manifest.json` is at its root, its host permissions cover the intended Worker, and `reader/config.mjs` points to that HTTPS origin. Check that the ZIP contains no development files or credentials.
+- [x] Open the ZIP. Confirm `manifest.json` is at its root, its host permissions cover the intended Worker, and `panel/config.mjs` points to that HTTPS origin. Check that the ZIP contains no development files or credentials.
 
 ## Test the exact ZIP
 
@@ -52,5 +52,5 @@ Unzip the package. In a Chrome test profile with one copy of BNITZ Lang enabled,
 ## After approval
 
 - [ ] Publish if you chose manual publishing. Once the update reaches a test profile with the store version installed, confirm the new version and test highlighting and export on an arXiv HTML paper. If consent or permissions changed, check what an existing user sees on their first click after updating.
-- [ ] After the release is published and merged into `main`, tag the release commit on `main` with the manifest version (`v0.3.0`).
+- [ ] After the release is published and merged into `main`, tag the release commit on `main` with the manifest version prefixed by `v`.
 - [ ] If this release moved to a new Worker, review requests to the previous Worker and any available extension-version usage data. Consider retiring it once older clients no longer depend on it.

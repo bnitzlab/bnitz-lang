@@ -40,7 +40,7 @@ test('the eval serves its page and map assets', async t => {
   const page = await send('GET', '/eval/');
   assert.equal(page.status, 200);
   const pageAssets = [...page.body.matchAll(/(?:href|src)="(\/[^"]+)"/g)].map(([, path]) => path);
-  for (const path of [...pageAssets, '/assets/core.svg?v=0.0.6']) {
+  for (const path of [...pageAssets, '/assets/core.svg']) {
     assert.equal((await send('GET', path)).status, 200, path);
   }
 });
@@ -66,7 +66,7 @@ async function importConfig(send) {
   const {body: defaults} = await send('GET', '/api/defaults');
   const models = ['test/model'];
   const recipes = Object.fromEntries(['A', 'B'].map(key => {
-    const recipe = mapRecipe(defaults.examples[key], 'lean');
+    const recipe = mapRecipe(defaults.examples[key]);
     recipe.messages[0].content = defaults.prompts[key];
     recipe.settings.model = models[0];
     recipe.settings.max_tokens = 4321;
@@ -133,6 +133,9 @@ test('importing a prepared config initializes only its record and resumes unchan
 test('external configs import with A/B metadata and inconsistent snapshots are rejected without writes', async t => {
   const {send, runsDir} = setup(t, () => assert.fail('Import must not use the network.'));
   const config = await importConfig(send);
+  for (const key of ['A', 'B']) {
+    config.examples[key] = config.examples[key].map(({mapFile, ...example}) => ({readerMap: mapFile, ...example}));
+  }
   for (const mutate of [
     value => { value.recipes.B.settings.max_tokens++; },
     value => { value.recipes.A.messages[0].content = 'Different from the saved prompt.'; },
@@ -212,7 +215,7 @@ test('each prompt receives only its own edited examples, preserving their metada
   });
   const edited = {A: structuredClone(examples), B: structuredClone(examples)};
   for (const key of ['A', 'B']) edited[key][0] = {
-    readerMap: `examples/${key}-replacement.bnitz`,
+    mapFile: `examples/${key}-replacement.bnitz`,
     input: {title: `A ${key} worked example`, abstract: `We prove the ${key} example theorem.`, authors: [], affiliations: [], date: null},
     output: {planets: [{id: 'c', parent: '', relation: 'core', highlights: [`We prove the ${key} example theorem.`]}], decision_note: 'The theorem is the contribution.'},
   };

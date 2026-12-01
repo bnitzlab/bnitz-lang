@@ -4,7 +4,7 @@ BNITZ Lang is a visual notation for scientific arguments.
 
 ## Repository structure
 
-- [`lang/`](lang/) defines the `.bnitz` language model and map layout in `model.js`. `view.js` renders the text, highlights, map, and legend.
+- [`lang/`](lang/) defines the `.bnitz` language model and map layout in `model.js`. `view.js` renders the map and highlighted text.
 - [`extension/`](extension/) contains the Chrome extension and its [privacy policy](extension/PRIVACY.md).
 - [`eval/`](eval/) contains the local blind abstract-map evaluation interface.
 - [`examples/`](examples/) contains example paper maps.

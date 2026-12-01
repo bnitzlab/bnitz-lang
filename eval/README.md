@@ -1,4 +1,4 @@
-# Abstract-map eval
+# BNITZ Lang abstract-map eval
 
 ## Run locally
 
@@ -14,13 +14,13 @@ Open http://127.0.0.1:4174/eval/ and click **Import config** to choose a `config
 
 Choose *x* models and a batch of arXiv abstracts. Every model maps every abstract twice: once with Prompt A (the control) and once with Prompt B (the change being tested). Each prompt has its own six worked examples. Keep test abstracts out of both sets of examples. Abstracts can come from papers in `examples/` when they are held out from the worked examples.
 
-Edit models, papers, prompts, and examples in the config before importing it. Prompts, examples, and recipes use the labels **A** and **B**. Each prompt has its own six examples in the supplied JSON format (`readerMap`, `input`, `output`); the matching recipe messages must contain the same prompt and examples. To change an already imported run, create a config with a new timestamp.
+Edit models, papers, prompts, and examples in the config before importing it. Prompts, examples, and recipes use the labels **A** and **B**. Each prompt has six examples with `input` and `output`. The built-in examples also include `mapFile`, the path to the source map. The matching recipe messages must contain the same prompt and examples. To change an already imported run, create a config with a new timestamp.
 
 Batch size follows the config’s paper list, including ten-paper runs.
 
 Generate and validate both maps with the existing abstract mapper. Within each pair, use the same model, paper, output schema, and generation settings. The current recipe requests low reasoning effort and a 6,000-token limit, with temperature and top-p unset. Imported configs preserve their frozen settings. Test papers matching a worked example are rejected.
 
-To include your own map, select **Import bnitz** and choose a `.bnitz` file that uses the paper’s exact abstract. It appears under **Your map** and is saved in the record and export.
+To include your own map, select **Import .bnitz** and choose a file that uses the paper’s exact abstract. It appears under **Your map** and is saved in the record and export.
 
 Click **Reveal** to see one anonymous pair per model. Pairs and their left/right order are shuffled for each abstract. Click planets to inspect their highlights, then give every map a **1–5 score** and a **freeform comment**. Feedback saves automatically, preserving the same maps and order when you resume from the home screen or the run’s URL. Model and prompt identities stay hidden until all maps have scores and nonempty comments.
 
