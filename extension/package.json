@@ -1,5 +1,5 @@
 {
-  "name": "bnitz-chrome-extension",
+  "name": "bnitz-lang-chrome-extension",
   "private": true,
   "type": "module",
   "scripts": {

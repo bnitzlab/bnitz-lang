@@ -1,4 +1,4 @@
-import {arxivPaperFromUrl, bodyText} from './arxiv.mjs';
+import {arxivPaperFromUrl, bodyText} from '../arxiv.mjs';
 import config from './config.mjs';
 import {consentKey, hasConsent} from './consent.mjs';
 

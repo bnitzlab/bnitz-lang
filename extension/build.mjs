@@ -14,13 +14,13 @@ const dist = here('dist');
 rmSync(dist, {recursive: true, force: true});
 mkdirSync(dist);
 
-for (const path of ['reader', 'icons', 'bnitz.css']) cpSync(here(path), `${dist}/${path}`, {recursive: true});
+for (const path of ['panel', 'icons', 'arxiv.mjs', 'bnitz.css']) cpSync(here(path), `${dist}/${path}`, {recursive: true});
 // Support the already-installed source directory and the standalone build.
 const manifest = JSON.parse(readFileSync(here('manifest.json'), 'utf8').replaceAll('"dist/', '"'));
 manifest.host_permissions = manifest.host_permissions.map(permission =>
   permission === `${defaultOrigin}/*` ? `${worker.protocol}//${worker.hostname}/*` : permission);
 writeFileSync(`${dist}/manifest.json`, `${JSON.stringify(manifest, null, 2)}\n`);
-writeFileSync(`${dist}/reader/config.mjs`, `export default ${JSON.stringify({origin: worker.origin})};\n`);
+writeFileSync(`${dist}/panel/config.mjs`, `export default ${JSON.stringify({origin: worker.origin})};\n`);
 mkdirSync(`${dist}/lang`);
 for (const file of ['model.js', 'view.js']) {
   cpSync(here(`../lang/${file}`), `${dist}/lang/${file}`);

@@ -1,6 +1,6 @@
 [
   {
-    "readerMap": "examples/bitcoin_a_peer_to_peer_electronic_cash_system.bnitz",
+    "mapFile": "examples/bitcoin_a_peer_to_peer_electronic_cash_system.bnitz",
     "input": {
       "title": "Bitcoin: A Peer-to-Peer Electronic Cash System",
       "authors": [
@@ -50,7 +50,7 @@
     }
   },
   {
-    "readerMap": "examples/collective_dynamics_of_small_world_networks.bnitz",
+    "mapFile": "examples/collective_dynamics_of_small_world_networks.bnitz",
     "input": {
       "title": "Collective Dynamics of ‘Small-World’ Networks",
       "authors": [
@@ -110,7 +110,7 @@
     }
   },
   {
-    "readerMap": "examples/what_is_the_sapir_whorf_hypothesis.bnitz",
+    "mapFile": "examples/what_is_the_sapir_whorf_hypothesis.bnitz",
     "input": {
       "title": "What Is the Sapir-Whorf Hypothesis?",
       "authors": [
@@ -145,7 +145,7 @@
     }
   },
   {
-    "readerMap": "examples/deepseek_r1_incentivizing_reasoning_capability_in_llms_via_reinforcement_learning.bnitz",
+    "mapFile": "examples/deepseek_r1_incentivizing_reasoning_capability_in_llms_via_reinforcement_learning.bnitz",
     "input": {
       "title": "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning",
       "authors": [
@@ -178,7 +178,7 @@
     }
   },
   {
-    "readerMap": "examples/ironies_of_automation.bnitz",
+    "mapFile": "examples/ironies_of_automation.bnitz",
     "input": {
       "title": "Ironies of Automation",
       "authors": [
@@ -219,7 +219,7 @@
     }
   },
   {
-    "readerMap": "examples/three_approaches_to_the_quantitative_definition_of_information.bnitz",
+    "mapFile": "examples/three_approaches_to_the_quantitative_definition_of_information.bnitz",
     "input": {
       "title": "Three Approaches to the Quantitative Definition of Information",
       "authors": [

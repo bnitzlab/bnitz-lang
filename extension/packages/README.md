@@ -10,6 +10,8 @@ Version tags identify Chrome Web Store release commits. Keep each submitted ZIP 
 
 BNITZ Lang 0.3.0 was submitted for Chrome Web Store review on November 30, 2026.
 
+BNITZ Lang 0.3.1 was submitted for Chrome Web Store review on December 1, 2026.
+
 | Chrome version | Store ZIP | Downloaded Store CRX |
 | --- | --- | --- |
 | 0.1.4 beta | Original ZIP unavailable | [BNITZ-v0.1.4-beta.crx](BNITZ-v0.1.4-beta.crx) |
@@ -17,6 +19,7 @@ BNITZ Lang 0.3.0 was submitted for Chrome Web Store review on November 30, 2026.
 | 0.2.3 | [BNITZ-v0.2.3.zip](BNITZ-v0.2.3.zip) | — |
 | 0.2.4 | [BNITZ-v0.2.4.zip](BNITZ-v0.2.4.zip) | — |
 | 0.3.0 | [BNITZ-Lang-v0.3.0.zip](BNITZ-Lang-v0.3.0.zip) | — |
+| 0.3.1 | [BNITZ-Lang-v0.3.1.zip](BNITZ-Lang-v0.3.1.zip) | — |
 
 Historical exception: the existing `v0.2.0` source tag includes privacy setup added after its submitted ZIP was built. The archived 0.2.0 ZIP and CRX preserve the actual Store build and do not contain that setup. Existing tags are otherwise retained unchanged.
 
@@ -31,4 +34,5 @@ f7a2b10de85b76d38f2db89ac4cade28e63b3c18e57e86f47a0a4ac15347ba89  BNITZ-v0.2.0.z
 bf10e133a762ad9850c3d6f163c8df1938d368e094b41dd15cde4dc249c86b91  BNITZ-v0.2.3.zip
 52f2b072d4dff2cb41d9d3629dd5e86223ec69b633edfa76f790f97b95745959  BNITZ-v0.2.4.zip
 71ddc7f7a5657c6e37c3b5aa14a239eae48c302e2b2af21e1d23fcfd1b0e3930  BNITZ-Lang-v0.3.0.zip
+7cddf2569dd60f68c416418253f12fe061efffe3327805d373282052fbeb5051  BNITZ-Lang-v0.3.1.zip
 ```

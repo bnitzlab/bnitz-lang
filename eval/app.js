@@ -106,7 +106,7 @@ function drawMap(drawing, excerpt, label, article) {
     BNITZView.select(drawing, planet.id);
     const parent = article.spans.find(span => span.id === planet.parent);
     label.textContent = BNITZModel.label(planet) + (parent ? ` · attached to ${BNITZModel.label(parent)}` : ' · main contribution');
-    BNITZView.paintText(excerpt, article.text, planet.highlights, null, {typeset: true});
+    BNITZView.paintText(excerpt, article.text, BNITZModel.highlights(planet));
     const mark = excerpt.querySelector('mark');
     excerpt.scrollTop = mark ? mark.getBoundingClientRect().top - excerpt.getBoundingClientRect().top + excerpt.scrollTop - 24 : 0;
   }
