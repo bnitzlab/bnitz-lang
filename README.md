@@ -1,6 +1,6 @@
 # BNITZ Lang
 
-BNITZ Lang is a visual notation for scientific arguments.
+BNITZ Lang is a visual notation for scientific papers.
 
 ## Repository structure
 
